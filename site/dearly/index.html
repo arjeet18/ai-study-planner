@@ -99,6 +99,14 @@
             <textarea id="prompt" rows="5" maxlength="2000" placeholder="A little website for my sister Maya’s 25th birthday. She loves late-night drives, old songs, and laughing until we cry. Make it feel like a warm summer evening..."></textarea>
             <div class="prompt-footer"><span><span class="spark-mini">✦</span> Specific little details make it theirs</span><span id="char-count">0 / 2000</span></div>
           </div>
+          <div class="dictation-strip">
+            <button class="dictation-button" id="prompt-dictation" type="button" aria-pressed="false">
+              <svg class="dictation-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4m-3 0h6"></path></svg>
+              <span class="dictation-label">Voice type</span>
+            </button>
+            <span class="dictation-status" id="prompt-dictation-status" role="status" aria-live="polite" aria-atomic="true">Speak your brief instead of typing.</span>
+          </div>
+          <p class="dictation-privacy">Voice may be processed by your browser’s speech service; some browsers need an internet connection.</p>
           <div class="prompt-seeds" aria-label="Example prompts">
             <button class="seed-chip" type="button" data-prompt="A little website for my sister Maya’s 25th birthday. She loves late-night drives, old songs, and laughing until we cry. Make it feel like a warm summer evening.">A birthday for someone bright</button>
             <button class="seed-chip" type="button" data-prompt="A private anniversary page for my partner. We met on a rainy day, love slow Sundays, and always say our best days are still ahead. Make it intimate and timeless.">An anniversary, just for two</button>
@@ -241,7 +249,20 @@
               <div class="writing-space-top"><span class="writing-kicker">THE LETTER</span><span class="writing-count" id="letter-count" aria-live="polite">0 words · 0 characters</span></div>
               <label class="field-label" for="letter-edit">The words you want them to keep</label>
               <textarea id="letter-edit" rows="14" maxlength="12000" aria-describedby="letter-count" placeholder="Start with one small thing you love about them…"></textarea>
-              <div class="writing-tools"><p class="editor-hint">Write as much as you need. Your words stay on this device.</p><button class="writing-maximize" id="writing-maximize" type="button" aria-expanded="false" aria-controls="letter-edit"><span aria-hidden="true">⤢</span><span id="writing-maximize-label">Expand writing space</span></button></div>
+              <div class="writing-tools">
+                <div class="writing-helper">
+                  <p class="editor-hint">Write as much as you need. Your draft stays on this device.</p>
+                  <p class="dictation-privacy">Voice may be processed by your browser’s speech service; some browsers need an internet connection.</p>
+                  <p class="dictation-status writing-dictation-status" id="letter-dictation-status" role="status" aria-live="polite" aria-atomic="true">Speak your letter instead of typing.</p>
+                </div>
+                <div class="writing-actions">
+                  <button class="dictation-button" id="letter-dictation" type="button" aria-pressed="false">
+                    <svg class="dictation-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4m-3 0h6"></path></svg>
+                    <span class="dictation-label">Voice type</span>
+                  </button>
+                  <button class="writing-maximize" id="writing-maximize" type="button" aria-expanded="false" aria-controls="letter-edit"><span aria-hidden="true">⤢</span><span id="writing-maximize-label">Expand writing space</span></button>
+                </div>
+              </div>
             </div>
             <label class="field-label photo-label" for="photo-upload">Add a photograph <span class="field-hint">optional, stays local</span></label>
             <label class="upload-button" for="photo-upload"><span>＋</span> Choose a photo<input id="photo-upload" type="file" accept="image/*" hidden></label>

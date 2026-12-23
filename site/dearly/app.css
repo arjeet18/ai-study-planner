@@ -1100,3 +1100,54 @@ button, input, textarea, select { color: inherit; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .rise-in { opacity: 1; transform: none; }
 }
+
+/* Speech input controls */
+.dictation-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 13px;
+}
+.dictation-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid rgba(35,49,42,.2);
+  border-radius: 5px;
+  background: #fbfaf6;
+  color: #304437;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+.dictation-button:hover { border-color: #ad5e49; color: #873f32; transform: translateY(-1px); }
+.dictation-button.is-listening {
+  border-color: #ad5e49;
+  background: #f5e8e1;
+  color: #873f32;
+}
+.dictation-icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dictation-button.is-listening .dictation-icon { animation: dictationPulse 1.35s ease-in-out infinite; }
+@keyframes dictationPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+.dictation-status { color: #657169; font-size: 12px; line-height: 1.5; }
+.dictation-privacy { margin: 7px 0 0; color: #82887f; font-size: 11px; line-height: 1.5; }
+.writing-tools { align-items: flex-start; }
+.writing-helper { min-width: 0; display: grid; gap: 7px; }
+.writing-helper .editor-hint { margin: 0; }
+.writing-helper .dictation-privacy { margin: 0; }
+.writing-dictation-status { min-height: 18px; margin: 0; }
+.writing-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+.writing-actions .dictation-button, .writing-actions .writing-maximize { min-height: 45px; }
+.writing-maximized .writing-actions .dictation-button, .writing-maximized .writing-actions .writing-maximize { min-height: 48px; }
+@media (max-width: 640px) {
+  .dictation-strip { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .writing-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  .writing-actions .dictation-button, .writing-actions .writing-maximize { width: 100%; }
+}

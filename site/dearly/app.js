@@ -12,6 +12,7 @@ let selectedFormat = "letter";
 let voiceRecorder = null;
 let voiceStream = null;
 let voiceTimeout = null;
+let activeDictation = null;
 
 const themeNames = {
   celestial: "Celestial",
@@ -324,6 +325,11 @@ function refreshPreview() {
 }
 
 async function createKeepsake() {
+  if (activeDictation?.target === $prompt) {
+    stopActiveDictation();
+    showToast("Voice typing is finishing. Try again after the last words appear.");
+    return;
+  }
   const values = getFormValues();
   if (!themeWasChosen) setTheme(values.theme);
   if (!values.prompt) {
@@ -359,6 +365,7 @@ function openEditor(draft, returnFocus = document.activeElement) {
   currentDraft = { ...draft, details: [...(draft.details || ["", "", ""])], photo: draft.photo || "", voiceNote: draft.voiceNote || "", format: formatNames[draft.format] ? draft.format : "letter" };
   $("#editor-recipient").textContent = currentDraft.name;
   $("#letter-edit").value = currentDraft.note;
+  $("#letter-edit").setSelectionRange($letterEdit.value.length, $letterEdit.value.length);
   setWritingMode(false, false);
   updateLetterCount();
   $("#detail-one").value = currentDraft.details[0] || "";
@@ -392,6 +399,7 @@ function openEditor(draft, returnFocus = document.activeElement) {
 }
 
 function closeEditor() {
+  stopActiveDictation();
   if (voiceRecorder?.state === "recording") voiceRecorder.stop();
   setWritingMode(false, false);
   $editorModal.hidden = true;
@@ -400,6 +408,147 @@ function closeEditor() {
   editorReturnFocus = null;
   if (target?.isConnected && !target.closest("[hidden]")) target.focus();
   else $("#create-button").focus();
+}
+
+function setDictationButton(session, listening) {
+  session.button.setAttribute("aria-pressed", String(listening));
+  session.button.classList.toggle("is-listening", listening);
+  session.button.querySelector(".dictation-label").textContent = listening ? "Stop voice typing" : "Voice type";
+}
+
+function finishDictation(session, message) {
+  if (activeDictation !== session) return;
+  activeDictation = null;
+  setDictationButton(session, false);
+  if (message) session.status.textContent = message;
+}
+
+function stopActiveDictation() {
+  const session = activeDictation;
+  if (!session) return;
+  session.status.textContent = "Finishing voice typing…";
+  try {
+    session.recognition.stop();
+  } catch {
+    finishDictation(session, "Voice typing stopped.");
+  }
+}
+
+function recognitionText(results) {
+  let transcript = "";
+  Array.from(results || []).forEach((result) => {
+    const segment = String(result?.[0]?.transcript || "").trim();
+    if (!segment) return;
+    if (!transcript) transcript = segment;
+    else if (/^[,.;:!?%)\]}]/.test(segment)) transcript = transcript.replace(/\s+$/, "") + segment;
+    else transcript = transcript.replace(/\s+$/, "") + " " + segment;
+  });
+  return transcript;
+}
+
+function updateDictatedText(session, transcript) {
+  let insertion = String(transcript || "").trim();
+  if (!insertion) return;
+  const prefix = session.prefix;
+  const suffix = session.suffix;
+  if (prefix && !/\s$/.test(prefix) && !/^[,.;:!?%)\]}]/.test(insertion)) insertion = " " + insertion;
+  if (suffix && !/^\s/.test(suffix) && !/^[,.;:!?%)\]}]/.test(suffix)) insertion += " ";
+  const limit = session.target.maxLength;
+  if (limit > 0) {
+    const available = Math.max(0, limit - prefix.length - suffix.length);
+    if (!available) {
+      session.status.textContent = "The text limit is full. Delete a few characters to keep dictating.";
+      stopActiveDictation();
+      return;
+    }
+    if (insertion.length > available) {
+      insertion = insertion.slice(0, available);
+      session.status.textContent = "The text limit was reached.";
+      session.recognition.stop();
+    }
+  }
+  session.target.value = prefix + insertion + suffix;
+  const cursor = prefix.length + insertion.length;
+  session.target.setSelectionRange(cursor, cursor);
+  session.target.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function toggleDictation(buttonId, statusId, target) {
+  if (activeDictation?.button.id === buttonId) {
+    stopActiveDictation();
+    return;
+  }
+  if (activeDictation) {
+    const previous = activeDictation;
+    activeDictation = null;
+    try { previous.recognition.abort(); } catch {}
+    setDictationButton(previous, false);
+    previous.status.textContent = "Voice typing stopped.";
+  }
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const button = $("#" + buttonId);
+  const status = $("#" + statusId);
+  if (!Recognition) {
+    status.textContent = "Voice typing is not available in this browser. Try your keyboard’s microphone dictation.";
+    showToast("This browser does not support built-in voice typing.");
+    return;
+  }
+  const recognition = new Recognition();
+  const selectionStart = target.selectionStart ?? target.value.length;
+  const selectionEnd = target.selectionEnd ?? selectionStart;
+  const session = {
+    button,
+    status,
+    target,
+    recognition,
+    prefix: target.value.slice(0, selectionStart),
+    suffix: target.value.slice(selectionEnd),
+    heardSpeech: false,
+    errorMessage: ""
+  };
+  activeDictation = session;
+  recognition.lang = navigator.language || document.documentElement.lang || "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onstart = () => {
+    if (activeDictation !== session) return;
+    setDictationButton(session, true);
+    status.textContent = "Listening now. Speak naturally.";
+  };
+  recognition.onresult = (event) => {
+    if (activeDictation !== session) return;
+    const transcript = recognitionText(event.results);
+    if (!transcript) return;
+    session.heardSpeech = true;
+    updateDictatedText(session, transcript);
+    if (activeDictation === session) status.textContent = "Listening… your words appear as you speak.";
+  };
+  recognition.onerror = (event) => {
+    if (activeDictation !== session) return;
+    const messages = {
+      "not-allowed": "Microphone access was denied. Allow it in your browser settings.",
+      "service-not-allowed": "This browser blocked its speech service.",
+      "audio-capture": "No microphone was found. Check your microphone and try again.",
+      network: "The speech service needs a connection. Check your internet and try again.",
+      "no-speech": "No speech was detected. Tap to try again.",
+      "language-not-supported": "This browser does not support speech recognition for your device language.",
+      aborted: "Voice typing stopped."
+    };
+    session.errorMessage = messages[event.error] || "Voice typing could not start. Check microphone access and try again.";
+  };
+  recognition.onend = () => {
+    if (activeDictation !== session) return;
+    const message = session.errorMessage || (session.heardSpeech ? "Voice typing stopped." : "No speech was detected. Tap to try again.");
+    finishDictation(session, message);
+  };
+  setDictationButton(session, true);
+  status.textContent = "Starting microphone…";
+  try {
+    recognition.start();
+  } catch {
+    finishDictation(session, "Could not start voice typing. Check microphone access and try again.");
+    showToast("Allow microphone access to use voice typing.");
+  }
 }
 
 async function toggleVoiceRecording() {
@@ -744,6 +893,8 @@ window.addEventListener("appinstalled", () => {
 if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $install.hidden = true;
 
 $("#create-button").addEventListener("click", createKeepsake);
+$("#prompt-dictation").addEventListener("click", () => toggleDictation("prompt-dictation", "prompt-dictation-status", $prompt));
+$("#letter-dictation").addEventListener("click", () => toggleDictation("letter-dictation", "letter-dictation-status", $letterEdit));
 $("#voice-record").addEventListener("click", toggleVoiceRecording);
 $("#voice-clear").addEventListener("click", clearVoiceNote);
 $("#photo-clear").addEventListener("click", clearPhoto);
