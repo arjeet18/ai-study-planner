@@ -365,6 +365,7 @@ function openEditor(draft, returnFocus = document.activeElement) {
   currentDraft = { ...draft, details: [...(draft.details || ["", "", ""])], photo: draft.photo || "", voiceNote: draft.voiceNote || "", format: formatNames[draft.format] ? draft.format : "letter" };
   $("#editor-recipient").textContent = currentDraft.name;
   $("#letter-edit").value = currentDraft.note;
+  $("#letter-edit").setSelectionRange($letterEdit.value.length, $letterEdit.value.length);
   setWritingMode(false, false);
   updateLetterCount();
   $("#detail-one").value = currentDraft.details[0] || "";
