@@ -4,13 +4,14 @@ Dearly is a separate, static gift-website studio inside this repository. It runs
 
 ## What it does
 
-- Turns a short personal brief into an editable letter and a small, animated keepsake website.
-- Picks a visual world from story keywords and the selected feeling. You can override the choice.
-- Offers an optional on-device writer for a more personal letter.
-- Lets you add a photo and three short details, preview the page in desktop or phone framing, save up to 12 local drafts, and download a self-contained HTML page.
-- Can be installed as a web app. Its static shell is cached for offline opening after the first visit.
+- Shape the gift as a cinematic letter, memory museum, soundtrack postcard, interactive set of reasons, or a little surprise.
+- Match the visual world to story details, then change it by hand. The exported page includes atmospheric motion, a gentle reveal, and optional ambient sound.
+- Add a photo, a short locally recorded voice note, three shared moments, a song link, a private question, and a final hidden message.
+- Edit everything with a live desktop or phone preview, then print to PDF, share the HTML file, or download it.
+- Search, duplicate, delete, and back up up to 12 private keepsakes in this browser. Photos are resized on-device to keep saved pages manageable.
+- Install it as a web app. Its static shell is cached for offline opening after the first visit.
 
-The instant writing mode uses bundled templates and works without loading a model. Drafts and photos stay in the browser; a photo is included only in the HTML file you choose to download.
+Instant mode uses bundled writing templates and works without a model. Drafts and media stay in the browser until you choose to download or share a keepsake.
 
 ## Optional on-device writer
 
