@@ -166,6 +166,21 @@
     .topic-bar { grid-column: 1 / 3; height: 5px; background: #eef0f4; overflow: hidden; border-radius: 99px; margin-top: -4px; }
     .topic-bar span { display: block; height: 100%; background: #90bc54; border-radius: inherit; }
     .privacy-inline { color: #969ead; font-size: 10px; margin-top: 16px; line-height: 1.5; }
+    .smart-coach { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 16px 18px; margin: 0 0 17px; border: 1px solid #e4e8fa; border-radius: 15px; background: linear-gradient(115deg, #f1f3ff, #fbfcff); }
+    .coach-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: #5f6ca7; background: #e5e9ff; font-size: 18px; }
+    .coach-label { color: #727da9; text-transform: uppercase; letter-spacing: 1px; font-size: 9px; font-weight: 760; }
+    .coach-title { color: #303a5b; font-size: 13px; font-weight: 760; margin-top: 3px; }
+    .coach-copy { color: #737d99; font-size: 11px; line-height: 1.5; margin: 4px 0 0; }
+    .quiz-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .quiz-tools .privacy-inline { margin: 0; }
+    .flashcard-panel { border: 1px solid #e4e8f1; border-radius: 12px; padding: 13px; margin-top: 10px; background: #f9faff; }
+    .flashcard-top { display: flex; justify-content: space-between; gap: 10px; color: #8790a5; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; font-weight: 750; }
+    .flashcard-prompt { color: #303a50; font-size: 12px; line-height: 1.6; margin: 11px 0; }
+    .flashcard-answer { border-top: 1px solid #e5e8f0; padding-top: 9px; color: #65708a; font-size: 11px; line-height: 1.5; }
+    .flashcard-answer strong { display: block; color: #829050; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px; }
+    .flashcard-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; }
+    .flashcard-actions button { font-size: 10px; padding: 8px 10px; }
+    .quiz-tools button:disabled { opacity: .55; cursor: not-allowed; }
     dialog { width: min(520px, calc(100% - 26px)); border: 0; border-radius: 18px; padding: 0; color: var(--ink); box-shadow: 0 24px 80px #111a2b40; }
     dialog::backdrop { background: #111a2b80; backdrop-filter: blur(3px); }
     .dialog-inner { padding: 25px; }
@@ -214,6 +229,8 @@
       .stats { grid-template-columns: 1fr 1fr; }
       .stat-card { min-height: 91px; }
       .content-grid, .progress-overview { grid-template-columns: 1fr; }
+      .smart-coach { grid-template-columns: 36px minmax(0, 1fr); }
+      .smart-coach > button { grid-column: 2; justify-self: start; }
       .card { padding: 16px; }
       .session-footer { align-items: flex-start; }
       .inline-form { width: 100%; }
@@ -325,6 +342,7 @@
     let toastTimer = null;
     let timerInterval = null;
     let timerSeconds = 25 * 60;
+    let quizState = null;
 
     function loadState() {
       try {
@@ -457,6 +475,55 @@
       const task = day.tasks[index];
       return '<label class="task"><input type="checkbox" data-task-index="' + index + '" ' + (task.done ? "checked" : "") + ' aria-label="Complete task"><span class="task-copy ' + (task.done ? "done" : "") + '">' + escapeHtml(task.title) + '</span><span class="task-time">' + escapeHtml(task.minutes) + ' min</span></label>';
     }
+    function getCoachInsight(plan, day) {
+      const today = todayISO();
+      const backlog = plan.days.filter(item => item.date < today).flatMap(item =>
+        allTasks(item).filter(task => !task.done).map(task => ({ topic: item.topic, task }))
+      );
+      if (backlog.length) {
+        const first = backlog[0];
+        return {
+          title: "Give unfinished work a small landing spot",
+          copy: backlog.length + " task" + (backlog.length === 1 ? " is" : "s are") + " still open from earlier sessions. Start with “" + first.task.title + "” from " + first.topic + " to get back in rhythm."
+        };
+      }
+      if (day) {
+        const nextTask = allTasks(day).find(task => !task.done);
+        if (nextTask) {
+          const remaining = allTasks(day).filter(task => !task.done).length;
+          return {
+            title: "Build momentum with one clear next step",
+            copy: "Your next task is “" + nextTask.title + "”. There " + (remaining === 1 ? "is 1 task" : "are " + remaining + " tasks") + " left in " + day.topic + "; a short focused sprint is a good place to begin."
+          };
+        }
+      }
+      const topicMap = new Map();
+      for (const item of plan.days.filter(item => item.date <= today)) {
+        for (const task of allTasks(item)) {
+          const row = topicMap.get(item.topic) || { total: 0, done: 0 };
+          row.total++;
+          if (task.done) row.done++;
+          topicMap.set(item.topic, row);
+        }
+      }
+      const weakest = [...topicMap.entries()]
+        .filter(([, row]) => row.total > row.done)
+        .sort((a, b) => a[1].done / a[1].total - b[1].done / b[1].total)[0];
+      if (weakest) {
+        return {
+          title: "A quick recall check can lock this in",
+          copy: weakest[0] + " has the most open practice in your completed dates. Try recalling the key ideas from memory, then check your notes."
+        };
+      }
+      return {
+        title: "You’re caught up",
+        copy: "Your planned work is checked off. Take a real break, or use your notes for a quick recall round before the next session."
+      };
+    }
+    function renderSmartCoach(plan, day) {
+      const insight = getCoachInsight(plan, day);
+      return '<section class="smart-coach" aria-label="Smart Coach"><div class="coach-icon" aria-hidden="true">✦</div><div><div class="coach-label">Smart Coach · adapts to your progress</div><div class="coach-title">' + escapeHtml(insight.title) + '</div><p class="coach-copy">' + escapeHtml(insight.copy) + '</p></div><button class="primary" data-action="coach-sprint">Start a 15-minute sprint</button></section>';
+    }
     function renderToday() {
       const root = document.getElementById("today-content");
       const plan = currentPlan();
@@ -481,12 +548,46 @@
       root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">' + greeting + ', study buddy</div><h1>Let’s make today count.</h1><p>' + escapeHtml(plan.subject) + ' <span aria-hidden="true">·</span> exam ' + escapeHtml(displayDate(plan.examDate)) + '</p></div><button class="primary" data-action="new-plan"><span class="plus">+</span>New plan</button></div>' +
         '<div class="hero"><div class="hero-content"><div class="hero-kicker">One focused session at a time</div><h2>' + escapeHtml(day ? day.topic : "Your plan is ready") + '</h2><p>' + (day ? escapeHtml(dayLabel + " · " + displayDate(day.date, { weekday: "long", month: "long", day: "numeric" }) + " · about " + plan.hoursPerDay + " hour" + (plan.hoursPerDay === 1 ? "" : "s")) : "You have finished the sessions in this plan.") + '</p><button class="primary" data-action="go-plan">View your schedule <span aria-hidden="true">→</span></button></div><div class="hero-orbit" aria-hidden="true"><span>✦</span></div></div>' +
         '<div class="stats">' + stat("Sessions finished", doneSessions + " / " + plan.days.length, "Keep your rhythm", "◷") + stat("Study time", formatMinutes(doneMinutes), "Time you’ve checked off", "◴") + stat("Tasks finished", doneTasks + " / " + totalTasks, "Every task moves you forward", "✓") + stat("Days to exam", daysLeft, "Your target date", "⌁") + '</div>' +
-        '<div class="content-grid"><div class="card">' + (day ? '<div class="card-head"><div><h2>' + escapeHtml(dayLabel) + '</h2><p>' + escapeHtml(displayDate(day.date, { weekday: "long", month: "long", day: "numeric" })) + '</p></div><span class="status-pill ' + (isDone(day) ? "done" : "") + '">' + (isDone(day) ? "Complete" : sessionProgress + "% done") + '</span></div><div class="session-card"><div class="session-meta"><span class="dot"></span>' + escapeHtml(plan.subject) + ' <span aria-hidden="true">·</span> ' + allTasks(day).reduce((n, t) => n + Number(t.minutes || 0), 0) + ' min planned</div><h3 class="session-title">' + escapeHtml(day.topic) + '</h3><div class="session-subtitle">Check off each task as you go.</div><div class="progress-line"><span style="width:' + sessionProgress + '%"></span></div><div class="progress-caption"><span>Session progress</span><span>' + countDone(day) + ' of ' + day.tasks.length + ' tasks</span></div><div class="task-list" id="today-tasks">' + day.tasks.map((task, index) => renderTask(day, index)).join("") + '</div><div class="session-footer"><form class="inline-form" id="quick-task-form"><input name="task" maxlength="120" aria-label="Add a task" placeholder="Add a quick task"><button class="small-button" type="submit">Add task</button></form>' + (chosenDate === todayISO() ? '<button class="text-button" data-action="miss-session">Move this session</button>' : "") + '</div></div><label class="note-label" for="session-notes">SESSION NOTES</label><textarea class="notes" id="session-notes" placeholder="Capture a question or a useful idea…">' + escapeHtml(day.note || "") + '</textarea><div class="timer"><div><div class="timer-label">Focus timer</div><div class="timer-hint">A short sprint can help you get started.</div></div><div class="timer-clock" id="timer-clock">25:00</div><div class="timer-controls"><button data-action="timer-toggle" id="timer-toggle">Start</button><button data-action="timer-reset">Reset</button></div></div></div>' : '<div class="card"><div class="empty-inline"><strong>No session found</strong>Your plan has no sessions left.</div></div>') + '<div class="card"><div class="card-head"><div><h2>Coming up</h2><p>Your next few study sessions</p></div><button class="text-button" data-action="go-plan">Full plan</button></div>' + (week.length ? '<div class="upcoming-list">' + week.map(renderUpcoming).join("") + '</div>' : '<div class="empty-inline">You’re all caught up. Take a breath.</div>') + '<div class="privacy-inline">Your progress is saved on this device only.</div></div></div>';
+        renderSmartCoach(plan, day) + '<div class="content-grid"><div class="card">' + (day ? '<div class="card-head"><div><h2>' + escapeHtml(dayLabel) + '</h2><p>' + escapeHtml(displayDate(day.date, { weekday: "long", month: "long", day: "numeric" })) + '</p></div><span class="status-pill ' + (isDone(day) ? "done" : "") + '">' + (isDone(day) ? "Complete" : sessionProgress + "% done") + '</span></div><div class="session-card"><div class="session-meta"><span class="dot"></span>' + escapeHtml(plan.subject) + ' <span aria-hidden="true">·</span> ' + allTasks(day).reduce((n, t) => n + Number(t.minutes || 0), 0) + ' min planned</div><h3 class="session-title">' + escapeHtml(day.topic) + '</h3><div class="session-subtitle">Check off each task as you go.</div><div class="progress-line"><span style="width:' + sessionProgress + '%"></span></div><div class="progress-caption"><span>Session progress</span><span>' + countDone(day) + ' of ' + day.tasks.length + ' tasks</span></div><div class="task-list" id="today-tasks">' + day.tasks.map((task, index) => renderTask(day, index)).join("") + '</div><div class="session-footer"><form class="inline-form" id="quick-task-form"><input name="task" maxlength="120" aria-label="Add a task" placeholder="Add a quick task"><button class="small-button" type="submit">Add task</button></form>' + (chosenDate === todayISO() ? '<button class="text-button" data-action="miss-session">Move this session</button>' : "") + '</div></div><label class="note-label" for="session-notes">SESSION NOTES</label><textarea class="notes" id="session-notes" placeholder="Capture a question or a useful idea…">' + escapeHtml(day.note || "") + '</textarea>' + renderQuizTools(day) + '<div class="timer"><div><div class="timer-label">Focus timer</div><div class="timer-hint">A short sprint can help you get started.</div></div><div class="timer-clock" id="timer-clock">25:00</div><div class="timer-controls"><button data-action="timer-toggle" id="timer-toggle">Start</button><button data-action="timer-reset">Reset</button></div></div></div>' : '<div class="card"><div class="empty-inline"><strong>No session found</strong>Your plan has no sessions left.</div></div>') + '<div class="card"><div class="card-head"><div><h2>Coming up</h2><p>Your next few study sessions</p></div><button class="text-button" data-action="go-plan">Full plan</button></div>' + (week.length ? '<div class="upcoming-list">' + week.map(renderUpcoming).join("") + '</div>' : '<div class="empty-inline">You’re all caught up. Take a breath.</div>') + '<div class="privacy-inline">Your progress is saved on this device only.</div></div></div>';
       const notes = document.getElementById("session-notes");
-      if (notes && day) notes.addEventListener("change", () => { day.note = notes.value; saveState(); showToast("Note saved."); });
+      if (notes && day) notes.addEventListener("change", () => { day.note = notes.value; if (quizState && quizState.date === day.date) quizState = null; saveState(); showToast("Note saved."); });
       timerDisplay();
       const timerButton = document.getElementById("timer-toggle");
       if (timerButton) timerButton.textContent = timerInterval ? "Pause" : "Start";
+    }
+    const quizStopWords = new Set("about after again also among another because before being between could every first from have into more most other should their there these thing those through under until were what when where which while with would your them then than that this they have much some very like over only each such same using used make made does done".split(" "));
+    function makeFlashcards(notes) {
+      const chunks = String(notes || "").trim().slice(0, 5000).split(/\n+|(?<=[.!?])\s+/).map(text => text.trim()).filter(text => text.length >= 20);
+      const cards = [];
+      for (const sentence of chunks) {
+        const words = sentence.match(/\b[\p{L}][\p{L}'-]{3,}\b/gu) || [];
+        const candidates = words.filter(word => !quizStopWords.has(word.toLowerCase()) && !/^\d+$/.test(word));
+        if (candidates.length) {
+          const term = candidates.sort((a, b) => b.length - a.length)[0];
+          const at = sentence.toLowerCase().indexOf(term.toLowerCase());
+          cards.push({ prompt: sentence.slice(0, at) + "_____" + sentence.slice(at + term.length), answer: sentence });
+        } else {
+          cards.push({ prompt: "Explain this idea from memory: " + sentence, answer: sentence });
+        }
+        if (cards.length >= 6) break;
+      }
+      return cards;
+    }
+    function renderQuizTools(day) {
+      if (!day) return "";
+      const hasNotes = String(day.note || "").trim().length > 0;
+      let panel = "";
+      if (quizState && quizState.date === day.date && quizState.cards.length) {
+        if (quizState.index >= quizState.cards.length) {
+          panel = '<div class="flashcard-panel"><div class="flashcard-top"><span>Quiz complete</span><span>' + quizState.cards.length + ' cards</span></div><p class="flashcard-prompt">Nice work. A second recall round later can help the ideas stick.</p><div class="flashcard-actions"><span></span><button class="primary" data-action="quiz-restart">Try again</button></div></div>';
+        } else {
+          const card = quizState.cards[quizState.index];
+          panel = '<div class="flashcard-panel"><div class="flashcard-top"><span>Quick recall</span><span>Card ' + (quizState.index + 1) + ' of ' + quizState.cards.length + '</span></div><p class="flashcard-prompt">' + escapeHtml(card.prompt) + '</p>' +
+            (quizState.revealed ? '<div class="flashcard-answer"><strong>Answer</strong>' + escapeHtml(card.answer) + '</div>' : '') +
+            '<div class="flashcard-actions"><button class="secondary" data-action="quiz-reveal">' + (quizState.revealed ? "Hide answer" : "Reveal answer") + '</button><button class="primary" data-action="quiz-next">' + (quizState.index + 1 === quizState.cards.length ? "Finish quiz" : "Next card") + '</button></div></div>';
+        }
+      }
+      return '<div class="quiz-tools"><button class="secondary" data-action="generate-quiz" ' + (hasNotes ? "" : "disabled") + '>✦ Build flashcards from notes</button><span class="privacy-inline">Made from your notes on this device.</span></div>' + panel;
     }
     function stat(label, value, note, icon) {
       return '<div class="stat-card"><div class="stat-top"><span class="stat-label">' + escapeHtml(label) + '</span><span class="stat-icon" aria-hidden="true">' + icon + '</span></div><div class="stat-value">' + escapeHtml(value) + '</div><div class="stat-note">' + escapeHtml(note) + '</div></div>';
@@ -584,6 +685,27 @@
       }
       saveState(); render();
     }
+    function startCoachSprint() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 15 * 60;
+      render();
+      toggleTimer();
+      const timer = document.querySelector(".timer");
+      if (timer) timer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("15-minute focus sprint started.");
+    }
+    function generateNoteQuiz() {
+      const plan = currentPlan(), day = plan && currentSession(plan);
+      if (!day) return;
+      const notes = document.getElementById("session-notes");
+      if (notes) day.note = notes.value;
+      const cards = makeFlashcards(day.note);
+      if (!cards.length) return showToast("Add a few lines to your notes first.");
+      quizState = { date: day.date, cards, index: 0, revealed: false };
+      saveState();
+      render();
+    }
     function exportPlan() {
       const plan = currentPlan();
       if (!plan) return showToast("Create a plan before exporting.");
@@ -673,6 +795,11 @@
         state.plan = null; saveState(); render(); showToast("Plan deleted.");
       }
       if (action === "miss-session") missSession();
+      if (action === "coach-sprint") startCoachSprint();
+      if (action === "generate-quiz") generateNoteQuiz();
+      if (action === "quiz-reveal" && quizState) { quizState.revealed = !quizState.revealed; render(); }
+      if (action === "quiz-next" && quizState) { quizState.index++; quizState.revealed = false; render(); }
+      if (action === "quiz-restart" && quizState) { quizState.index = 0; quizState.revealed = false; render(); }
       if (action === "timer-toggle") toggleTimer();
       if (action === "timer-reset") resetTimer();
     });
