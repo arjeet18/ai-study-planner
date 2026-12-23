@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Dearly — Gift Website Studio",
+  "short_name": "Dearly",
+  "description": "Make a little world for someone special.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b14",
+  "theme_color": "#0b0b14",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
