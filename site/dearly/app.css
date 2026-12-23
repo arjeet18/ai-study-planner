@@ -13,9 +13,9 @@
   --coral: #ff857e;
   --lavender: #b4a2ff;
   --mint: #a8dcc5;
-  --serif: "Playfair Display", Georgia, serif;
-  --sans: "DM Sans", "Segoe UI", sans-serif;
-  --display: "Manrope", "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --display: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   font-family: var(--sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -171,3 +171,9 @@ textarea::placeholder, input::placeholder { color: #74707c; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+.install-app { min-height:32px;margin-left:12px;border:1px solid rgba(243,165,160,.34);border-radius:30px;padding:0 12px;background:rgba(243,165,160,.07);color:#e8c3c1;font-size:10px;letter-spacing:.03em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s; }
+.install-app:hover { background:rgba(243,165,160,.14);border-color:rgba(243,165,160,.65);transform:translateY(-1px); }
+.install-app span { margin-right:3px;color:var(--rose);font-size:13px; }
+.install-app:focus-visible { outline:2px solid var(--rose);outline-offset:3px; }
+@media (max-width:720px) { .install-app { min-height:30px;margin-left:0;margin-right:7px;padding:0 9px;font-size:9px; } }
+@media (max-width:390px) { .install-app { min-height:28px;margin-right:5px;padding:0 7px;font-size:8px; } }
