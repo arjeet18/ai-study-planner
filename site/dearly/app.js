@@ -846,14 +846,14 @@ $("#photo-upload").addEventListener("change", async (event) => {
   }
 });
 $prompt.addEventListener("input", () => {
-  $("#char-count").textContent = $prompt.value.length + " / 1200";
+  $("#char-count").textContent = $prompt.value.length + " / 2000";
   if (!$error.hidden) $error.hidden = true;
 });
 $(".seed-chip, .prompt-seed").forEach((button) => {
   button.addEventListener("click", () => {
     if (button.dataset.format) setFormat(button.dataset.format);
     $prompt.value = button.dataset.prompt || "";
-    $("#char-count").textContent = $prompt.value.length + " / 1200";
+    $("#char-count").textContent = $prompt.value.length + " / 2000";
     $prompt.focus();
     $("#studio").scrollIntoView({ behavior: "smooth", block: "start" });
   });
