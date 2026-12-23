@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Study Planner">
+  <rect width="512" height="512" rx="112" fill="#101827"/>
+  <path d="M104 139c59-19 108-8 152 20v223c-45-27-94-34-152-14z" fill="#c7f36b"/>
+  <path d="M408 139c-59-19-108-8-152 20v223c45-27 94-34 152-14z" fill="#f6f7fa"/>
+  <path d="M256 159v223" fill="none" stroke="#101827" stroke-linecap="round" stroke-width="14"/>
+  <path d="M137 193c31-7 61-4 89 7M137 232c31-7 61-4 89 7M137 271c31-7 61-4 89 7" fill="none" stroke="#527719" stroke-linecap="round" stroke-width="12"/>
+  <path d="M286 201c28-12 58-16 89-11M286 240c28-12 58-16 89-11M286 279c28-12 58-16 89-11" fill="none" stroke="#758096" stroke-linecap="round" stroke-width="12"/>
+  <path d="m256 83 10 21 23 3-17 16 4 23-20-12-20 12 4-23-17-16 23-3z" fill="#c7f36b"/>
+</svg>

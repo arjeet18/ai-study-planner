@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "AI Study Planner",
+  "short_name": "Study Planner",
+  "description": "Plan study sessions, track progress, and review notes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fa",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

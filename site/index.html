@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Study Planner">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
   <meta name="description" content="A simple, private study planner that turns your exam date into clear daily sessions.">
   <title>Study Planner — a clearer path to exam day</title>
   <style>
@@ -273,6 +277,7 @@
         <div class="crumb">Your study space <span aria-hidden="true">/</span> <strong id="crumb-label">Today</strong></div>
         <div class="topbar-actions">
           <div class="date-chip" id="header-date"></div>
+          <button class="secondary" data-action="install-app" id="install-app" aria-label="Install Study Planner">Install app</button>
           <button class="primary" data-action="new-plan"><span class="plus">+</span>New plan</button>
         </div>
       </header>
@@ -343,6 +348,7 @@
     let timerInterval = null;
     let timerSeconds = 25 * 60;
     let quizState = null;
+    let deferredInstallPrompt = null;
 
     function loadState() {
       try {
@@ -706,6 +712,20 @@
       saveState();
       render();
     }
+    function installApp() {
+      if (!deferredInstallPrompt) {
+        showToast("Use your browser menu to choose Install app or Add to Home Screen.");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(choice => {
+        showToast(choice.outcome === "accepted" ? "Study Planner is installing." : "Installation dismissed.");
+        deferredInstallPrompt = null;
+      }).catch(() => {
+        deferredInstallPrompt = null;
+        showToast("Use your browser menu to install this app.");
+      });
+    }
     function exportPlan() {
       const plan = currentPlan();
       if (!plan) return showToast("Create a plan before exporting.");
@@ -787,6 +807,7 @@
       if (!actionButton) return;
       const action = actionButton.dataset.action;
       if (action === "new-plan") openPlanDialog();
+      if (action === "install-app") installApp();
       if (action === "close-dialog") closeDialog();
       if (action === "go-plan") setView("plan");
       if (action === "export") exportPlan();
@@ -814,6 +835,21 @@
     document.getElementById("plan-dialog").addEventListener("click", event => {
       if (event.target.id === "plan-dialog") closeDialog();
     });
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const button = document.getElementById("install-app");
+      if (button) { button.textContent = "Installed"; button.disabled = true; }
+      showToast("Study Planner installed.");
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
     resetTimer();
     render();
   </script>
