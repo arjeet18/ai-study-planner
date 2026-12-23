@@ -26,6 +26,8 @@ const $savedModal = $("#saved-modal");
 const $letterEdit = $("#letter-edit");
 const $preview = $("#generated-preview");
 const $error = $("#form-error");
+const $install = $("#install-app");
+let deferredInstallPrompt = null;
 
 function safeText(value) {
   return String(value || "").replace(/[&<>"']/g, (character) => ({
@@ -100,13 +102,13 @@ function selectedMoodName() {
   })[$mood.value] || "dreamy and tender";
 }
 
-function defaultLetter(name, occasion, prompt, signature) {
-  const intro = occasion === "A little something for you" ? "I made this little place just for you." : occasion + ".";
+function defaultLetter(name, occasion, prompt) {
+  const intro = occasion === "A little something for you" ? "I made this little place just for you." : "For your " + occasion.toLowerCase() + ".";
   const details = String(prompt || "").trim();
   const detailLine = details
     ? "\n\nI kept thinking about the way you " + details.replace(/[.!?]+$/, "") + ". It is one of those small things that makes the world feel warmer."
     : "\n\nThere are so many little things about you that make ordinary days feel special.";
-  return "Dear " + name + ",\n\n" + intro + detailLine + "\n\nI hope this feels like a pause in the middle of everything: a reminder that you are seen, appreciated, and loved exactly as you are. I am lucky to have you in my life, and I hope we get to make many more memories together.\n\n" + (signature || "With all my love");
+  return "Dear " + name + ",\n\n" + intro + detailLine + "\n\nI hope this feels like a pause in the middle of everything: a reminder that you are seen, appreciated, and loved exactly as you are. I am lucky to have you in my life, and I hope we get to make many more memories together.";
 }
 
 async function writeLetterLocally(name, occasion, prompt, signature) {
@@ -114,7 +116,7 @@ async function writeLetterLocally(name, occasion, prompt, signature) {
   const messages = [
     {
       role: "system",
-      content: "You write intimate, grounded gift letters. Write only the letter, with line breaks, in a natural human voice. Use the recipient and occasion supplied by the user. Use only details present in the brief; never invent a memory, promise, relationship fact, or quote. Avoid clichés and exaggerated claims. Keep it between 110 and 170 words. Do not mention AI, prompts, websites, or technology. End with the sign-off exactly as supplied."
+      content: "You write intimate, grounded gift letters. Write only the letter, with line breaks, in a natural human voice. Use the recipient and occasion supplied by the user. Use only details present in the brief; never invent a memory, promise, relationship fact, or quote. Avoid clichés and exaggerated claims. Keep it between 110 and 170 words. Do not mention AI, prompts, websites, or technology. Write the body only; the sign-off is added separately below the letter."
     },
     {
       role: "user",
@@ -373,6 +375,26 @@ function setSoundState() {
     showToast("Sound is available in the downloaded keepsake page.");
   }
 }
+
+$install.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    showToast("Open your browser menu and choose Install app or Add to Home Screen.");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (choice?.outcome === "accepted") showToast("Dearly is installing on your device.");
+});
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+window.addEventListener("appinstalled", () => {
+  $install.hidden = true;
+  showToast("Dearly is ready on your home screen.");
+});
+if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $install.hidden = true;
 
 $("#create-button").addEventListener("click", createKeepsake);
 $("#local-ai-button").addEventListener("click", loadLocalWriter);
