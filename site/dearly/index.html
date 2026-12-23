@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b14">
+  <meta name="description" content="Create a one-of-one gift website with words, motion and a little world of its own. Private, personal and made in your browser.">
+  <title>dearly — make them a little world</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="noise-layer" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Dearly home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>dearly<span class="brand-dot">.</span></span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="#studio">The studio</a>
+      <a href="#how">How it works</a>
+      <button id="saved-open" class="quiet-link" type="button">Your drafts <span class="draft-count" id="draft-count">0</span></button>
+    </nav>
+    <div class="privacy-pill"><span class="status-light"></span><span>made on your device</span></div>
+    <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" type="button">☰</button>
+  </header>
+
+  <main id="top">
+    <section class="hero-intro">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A small internet, made with a lot of love</p>
+        <h1>Make them<br><em>a little world.</em></h1>
+        <p class="hero-lede">Turn a few words about someone special into a personal website they can open, explore, and keep.</p>
+        <a class="text-link" href="#studio">Create your first keepsake <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art-wrap">
+        <div class="hero-caption"><span>VOL. 01</span><span>MADE FOR ONE</span></div>
+        <div class="hero-art" id="hero-art" aria-label="Abstract glowing 3D keepsake artwork">
+          <div class="art-halo halo-one"></div>
+          <div class="art-halo halo-two"></div>
+          <div class="art-orbit orbit-a"></div>
+          <div class="art-orbit orbit-b"></div>
+          <div class="art-orb"><div class="orb-inner"></div><span class="orb-star">✳</span></div>
+          <div class="art-ribbon"></div>
+          <div class="art-spark spark-a">✦</div><div class="art-spark spark-b">✧</div><div class="art-spark spark-c">✦</div>
+          <div class="art-card-note"><span class="note-kicker">A NOTE FOR YOU</span><span class="note-script">you make<br>life softer</span><span class="note-flower">✿</span></div>
+        </div>
+        <div class="hero-caption bottom"><span>WORDS · ART · MOMENTS</span><span>01 / 04</span></div>
+      </div>
+    </section>
+
+    <section class="studio-section" id="studio">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE GIFT WEBSITE STUDIO</p>
+          <h2>Begin with <em>them.</em></h2>
+        </div>
+        <p class="section-side-copy">No design skills. No account. Just your idea, shaped into something worth keeping.</p>
+      </div>
+
+      <div class="studio-grid">
+        <section class="composer-panel" aria-labelledby="composer-title">
+          <div class="panel-topline"><span id="composer-title">YOUR CREATIVE BRIEF</span><span class="step-label">01 — 03</span></div>
+          <label class="field-label" for="prompt">Tell us about the person and the feeling</label>
+          <div class="prompt-wrap">
+            <textarea id="prompt" rows="5" maxlength="1200" placeholder="A little website for my sister Maya’s 25th birthday. She loves late-night drives, old songs, and laughing until we cry. Make it feel like a warm summer evening..."></textarea>
+            <div class="prompt-footer"><span><span class="spark-mini">✦</span> Specific little details make it theirs</span><span id="char-count">0 / 1200</span></div>
+          </div>
+          <div class="prompt-seeds" aria-label="Example prompts">
+            <button class="seed-chip" type="button" data-prompt="A little website for my sister Maya’s 25th birthday. She loves late-night drives, old songs, and laughing until we cry. Make it feel like a warm summer evening.">A birthday for someone bright</button>
+            <button class="seed-chip" type="button" data-prompt="A private anniversary page for my partner. We met on a rainy day, love slow Sundays, and always say our best days are still ahead. Make it intimate and timeless.">An anniversary, just for two</button>
+            <button class="seed-chip" type="button" data-prompt="A thank-you gift for my mum. She makes every room feel like home, loves the garden, and never lets anyone leave hungry. Make it warm, graceful, and full of gratitude.">A thank-you they can keep</button>
+          </div>
+
+          <div class="details-row">
+            <div class="form-field">
+              <label class="field-label" for="recipient">Made for</label>
+              <input id="recipient" maxlength="48" placeholder="Their name">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="occasion">The occasion</label>
+              <select id="occasion">
+                <option value="A little something for you">Just because</option>
+                <option value="Happy birthday">Birthday</option>
+                <option value="Happy anniversary">Anniversary</option>
+                <option value="Thank you for everything">Thank you</option>
+                <option value="For the days we miss each other">Long distance</option>
+                <option value="A little celebration of you">Celebration</option>
+              </select>
+            </div>
+          </div>
+          <div class="details-row signature-row">
+            <div class="form-field">
+              <label class="field-label" for="signature">Signed with love by</label>
+              <input id="signature" maxlength="48" placeholder="Your name">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="mood">The feeling</label>
+              <select id="mood">
+                <option value="dreamy">Dreamy & tender</option>
+                <option value="joyful">Joyful & bright</option>
+                <option value="timeless">Timeless & elegant</option>
+                <option value="playful">Playful & sweet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="theme-area">
+            <div class="field-label">Choose a visual world <span class="field-hint">You can change this later</span></div>
+            <div class="theme-options" role="radiogroup" aria-label="Visual world">
+              <button class="theme-option selected" type="button" role="radio" aria-checked="true" data-theme="celestial">
+                <span class="theme-swatch celestial-swatch"><i></i><b></b></span><span>Celestial</span>
+              </button>
+              <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme="garden">
+                <span class="theme-swatch garden-swatch"><i></i><b></b></span><span>Garden</span>
+              </button>
+              <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme="sunset">
+                <span class="theme-swatch sunset-swatch"><i></i><b></b></span><span>Golden hour</span>
+              </button>
+              <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme="cinema">
+                <span class="theme-swatch cinema-swatch"><i></i><b></b></span><span>After hours</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="local-ai-card">
+            <span class="ai-orbit" aria-hidden="true">✧</span>
+            <div class="local-ai-copy"><strong>Want a more personal letter?</strong><span id="ai-status">Optional on-device writer · no account or API key</span><div class="ai-progress-wrap" id="ai-progress-wrap" hidden><div class="ai-progress"><span id="ai-progress-fill"></span></div><span id="ai-progress-label">Preparing your local writer…</span></div></div>
+            <button class="ai-load-button" id="local-ai-button" type="button">Enable <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="create-row">
+            <button class="create-button" id="create-button" type="button"><span class="button-spark">✦</span><span>Create their little world</span><span class="button-arrow">↗</span></button>
+            <p>Instant mode is ready now. Your words stay on this device.</p>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </section>
+
+        <aside class="preview-panel" aria-label="Keepsake preview">
+          <div class="preview-topline"><span class="live-dot"></span><span>YOUR FIRST LITTLE WORLD</span><button type="button" class="preview-expand" id="preview-expand" title="Expand preview">⤢</button></div>
+          <div class="preview-artboard" id="preview-artboard">
+            <div class="mini-site" id="mini-site">
+              <div class="mini-nav"><span class="mini-wordmark">a little world</span><span class="mini-menu">✦</span></div>
+              <div class="mini-scene">
+                <div class="mini-moon"></div><div class="mini-ring ring-one"></div><div class="mini-ring ring-two"></div>
+                <span class="mini-star ms1">✦</span><span class="mini-star ms2">✧</span><span class="mini-star ms3">✦</span>
+                <div class="mini-glass"></div>
+              </div>
+              <div class="mini-copy"><span class="mini-eyebrow">MADE JUST FOR YOU</span><h3>A world<br><em>of your own.</em></h3><span class="mini-name">For someone wonderful</span><span class="mini-cta">Open your note&nbsp; ↗</span></div>
+              <div class="mini-footer"><span>CREATED WITH LOVE</span><span>SCROLL TO EXPLORE ↓</span></div>
+            </div>
+          </div>
+          <div class="preview-meta"><span><span class="meta-icon">✷</span> A keepsake, not a template</span><span>100% yours</span></div>
+          <div class="preview-note"><span class="note-line"></span><span>Every detail can be edited before you share it.</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="how-intro"><p class="eyebrow"><span class="eyebrow-line"></span> MADE WITH CARE</p><h2>From a thought<br>to <em>something lasting.</em></h2><p>Dearly turns the details only you know into a tiny experience they’ll want to revisit.</p></div>
+      <div class="how-steps">
+        <article class="how-step"><span class="step-number">01</span><div class="step-art step-art-prompt"><span>“the way she<br>lights up a room”</span><b>✦</b></div><h3>Tell their story</h3><p>Describe the person, the moment, and the feeling you want them to keep.</p></article>
+        <article class="how-step"><span class="step-number">02</span><div class="step-art step-art-design"><span class="art-stack"><i></i><i></i><i></i></span><b>✧</b></div><h3>Shape their world</h3><p>Choose an atmosphere, refine the words, and make the design feel unmistakably theirs.</p></article>
+        <article class="how-step"><span class="step-number">03</span><div class="step-art step-art-share"><span class="share-window">FOR MAYA<br><small>OPEN WHENEVER</small></span><b>↗</b></div><h3>Give it to them</h3><p>Download one beautiful self-contained page and share it however you like.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>dearly<span class="brand-dot">.</span></span></a><p>For the people who make your world.</p><span class="footer-private">NO ACCOUNTS · NO TRACKING · JUST LOVE</span></footer>
+
+  <div class="modal-backdrop" id="editor-modal" hidden>
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <header class="editor-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR KEEPSAKE</p><h2 id="editor-title">A world for <em id="editor-recipient">someone special.</em></h2></div><button class="icon-button" type="button" id="close-editor" aria-label="Close editor">×</button></header>
+      <div class="editor-toolbar">
+        <div class="toolbar-left"><span class="live-dot"></span><span>LIVE PREVIEW</span><div class="device-switch" role="group" aria-label="Preview size"><button type="button" class="device-button active" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" class="device-button" data-device="mobile" aria-pressed="false">Phone</button></div></div>
+        <div class="toolbar-actions"><button type="button" class="soft-button" id="save-draft">Save draft</button><button type="button" class="export-button" id="export-site"><span>↓</span> Download their site</button></div>
+      </div>
+      <div class="editor-body">
+        <div class="editor-controls">
+          <div class="control-tabs" role="tablist"><button class="control-tab active" type="button" data-tab="words" role="tab" aria-selected="true">Words</button><button class="control-tab" type="button" data-tab="details" role="tab" aria-selected="false">Details</button></div>
+          <div class="tab-content" id="tab-words">
+            <label class="field-label" for="letter-edit">Their personal note</label><textarea id="letter-edit" rows="9"></textarea>
+            <p class="editor-hint">Change any line until it sounds like you.</p>
+            <label class="field-label photo-label" for="photo-upload">Add a photograph <span class="field-hint">optional, stays local</span></label>
+            <label class="upload-button" for="photo-upload"><span>＋</span> Choose a photo<input id="photo-upload" type="file" accept="image/*" hidden></label>
+            <div class="photo-state" id="photo-state">No photo added</div>
+          </div>
+          <div class="tab-content" id="tab-details" hidden>
+            <p class="details-intro">Fine-tune the page and keep the little moments that matter.</p>
+            <label class="field-label" for="detail-one">A moment you share</label><input id="detail-one" maxlength="100" placeholder="That rainy drive home">
+            <label class="field-label detail-label" for="detail-two">Something you admire</label><input id="detail-two" maxlength="100" placeholder="How you make people feel seen">
+            <label class="field-label detail-label" for="detail-three">A wish for them</label><input id="detail-three" maxlength="100" placeholder="More slow mornings together">
+            <label class="field-label detail-label" for="signature-edit">Your sign-off</label><input id="signature-edit" maxlength="48" placeholder="With all my love">
+          </div>
+          <div class="editor-footnote"><span>✧</span><p>This page is created on your device. Nothing is uploaded.</p></div>
+        </div>
+        <div class="site-preview-wrap" id="site-preview-wrap">
+          <div class="preview-browserbar"><div class="window-dots"><i></i><i></i><i></i></div><span id="preview-url">their-little-world.html</span><button class="sound-button" id="sound-toggle" type="button" aria-label="Toggle ambient sound">♫ <span>Sound off</span></button></div>
+          <iframe class="generated-preview" id="generated-preview" title="Live preview of your gift website" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop saved-backdrop" id="saved-modal" hidden>
+    <section class="saved-modal" role="dialog" aria-modal="true" aria-labelledby="saved-title">
+      <header class="saved-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR BROWSER</p><h2 id="saved-title">Saved with <em>care.</em></h2></div><button class="icon-button" type="button" id="close-saved" aria-label="Close saved drafts">×</button></header>
+      <p class="saved-description">Drafts stay on this device. Download a site to share it with someone special.</p>
+      <div id="saved-list" class="saved-list"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
