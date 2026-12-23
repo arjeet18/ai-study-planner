@@ -10,6 +10,10 @@ The site creates a balanced day-by-day sequence from your subject, exam date, av
 
 The Smart Coach and note flashcards use lightweight rules in the browser; they do not call an AI service or send study data to a server. The static site does not ask for an API key.
 
+## Install the web app
+
+Open the planner in a supported browser and select **Install app** in the header. If that option is not offered, use the browser menu and choose **Install app** or **Add to Home Screen**. On desktop browsers, the app opens in its own window; after the first online visit, the study planner can also load offline. Your plan and notes remain in browser storage.
+
 ## Command-line planner
 
 The Python CLI uses Claude to generate a detailed plan and quiz you on a topic. Claude API keys should stay on a trusted backend or local machine; they are never embedded in the public website.
