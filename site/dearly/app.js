@@ -3,6 +3,7 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 const STORAGE_KEY = "dearly-drafts-v1";
 const MODEL_ID = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
 let selectedTheme = "celestial";
+let themeWasChosen = false;
 let currentDraft = null;
 let localEngine = null;
 let localEngineLoading = false;
@@ -132,12 +133,27 @@ async function writeLetterLocally(name, occasion, prompt, signature) {
   return text && text.length > 20 ? text : defaultLetter(name, occasion, prompt, signature);
 }
 
+function inferTheme(prompt, occasion, mood) {
+  const story = (String(prompt || "") + " " + String(occasion || "")).toLowerCase();
+  const signals = [
+    ["garden", /\\b(flowers?|garden|plants?|grow|forest|picnic|spring|nature)\\b/g],
+    ["sunset", /\\b(sunset|sunrise|beach|summer|road ?trip|warm|golden|vacation)\\b/g],
+    ["cinema", /\\b(movie|film|cinema|theatre|theater|jazz|music|song|concert|album|dance|record)\\b/g],
+    ["celestial", /\\b(stars?|moon|night|space|sky|dream|universe|midnight)\\b/g]
+  ];
+  const ranked = signals.map(([theme, pattern]) => [theme, (story.match(pattern) || []).length]);
+  ranked.sort((a, b) => b[1] - a[1]);
+  if (ranked[0][1] > 0) return ranked[0][0];
+  return ({ joyful: "sunset", timeless: "cinema", playful: "garden", dreamy: "celestial" })[mood] || "celestial";
+}
+
 function getFormValues() {
   const prompt = $prompt.value.trim();
   const name = $recipient.value.trim() || "someone wonderful";
   const occasion = $occasion.value;
   const signature = $signature.value.trim() || "With all my love";
-  return { prompt, name, occasion, signature, theme: selectedTheme, mood: $mood.value };
+  const theme = themeWasChosen ? selectedTheme : inferTheme(prompt, occasion, $mood.value);
+  return { prompt, name, occasion, signature, theme, mood: $mood.value };
 }
 
 function makePreviewDraft(values, note) {
@@ -188,6 +204,7 @@ function refreshPreview() {
 
 async function createKeepsake() {
   const values = getFormValues();
+  if (!themeWasChosen) setTheme(values.theme);
   if (!values.prompt) {
     $error.hidden = false;
     $error.textContent = "Add a few words about them first. The little details are the heart of it.";
@@ -442,7 +459,7 @@ $$(".seed-chip").forEach((button) => {
     $("#studio").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
-$$(".theme-option").forEach((button) => button.addEventListener("click", () => setTheme(button.dataset.theme)));
+$(".theme-option").forEach((button) => button.addEventListener("click", () => { themeWasChosen = true; setTheme(button.dataset.theme); }));
 $$(".control-tab").forEach((button) => {
   button.addEventListener("click", () => {
     $$(".control-tab").forEach((tab) => {
