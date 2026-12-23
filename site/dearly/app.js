@@ -299,6 +299,21 @@ function readEditorIntoDraft() {
   currentDraft.reduceMotion = $("#reduce-motion").checked;
 }
 
+function updateLetterCount() {
+  const text = $letterEdit.value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  const characters = $letterEdit.value.length;
+  $("#letter-count").textContent = words + (words === 1 ? " word" : " words") + " · " + characters.toLocaleString() + " characters";
+}
+
+function setWritingMode(expanded, moveFocus = true) {
+  const button = $("#writing-maximize");
+  $editorModal.classList.toggle("writing-maximized", expanded);
+  button.setAttribute("aria-expanded", String(expanded));
+  $("#writing-maximize-label").textContent = expanded ? "Close writing mode" : "Expand writing space";
+  if (moveFocus) (expanded ? $letterEdit : button).focus();
+}
+
 function refreshPreview() {
   if (!currentDraft) return;
   readEditorIntoDraft();
@@ -344,6 +359,8 @@ function openEditor(draft, returnFocus = document.activeElement) {
   currentDraft = { ...draft, details: [...(draft.details || ["", "", ""])], photo: draft.photo || "", voiceNote: draft.voiceNote || "", format: formatNames[draft.format] ? draft.format : "letter" };
   $("#editor-recipient").textContent = currentDraft.name;
   $("#letter-edit").value = currentDraft.note;
+  setWritingMode(false, false);
+  updateLetterCount();
   $("#detail-one").value = currentDraft.details[0] || "";
   $("#detail-two").value = currentDraft.details[1] || "";
   $("#detail-three").value = currentDraft.details[2] || "";
@@ -376,6 +393,7 @@ function openEditor(draft, returnFocus = document.activeElement) {
 
 function closeEditor() {
   if (voiceRecorder?.state === "recording") voiceRecorder.stop();
+  setWritingMode(false, false);
   $editorModal.hidden = true;
   document.body.style.overflow = "";
   const target = editorReturnFocus;
@@ -782,7 +800,8 @@ $("#preview-expand").addEventListener("click", () => {
   $editorModal.classList.toggle("expanded-preview");
   showToast($editorModal.classList.contains("expanded-preview") ? "Preview expanded." : "Preview returned to editor.");
 });
-$("#letter-edit").addEventListener("input", refreshPreview);
+$("#letter-edit").addEventListener("input", () => { updateLetterCount(); refreshPreview(); });
+$("#writing-maximize").addEventListener("click", () => setWritingMode(!$editorModal.classList.contains("writing-maximized")));
 $("#signature-edit").addEventListener("input", refreshPreview);
 ["#detail-one", "#detail-two", "#detail-three", "#track-title", "#track-artist", "#track-url", "#surprise-question", "#surprise-answer", "#reveal-note-edit"].forEach((selector) => $(selector).addEventListener("input", refreshPreview));
 $("#photo-upload").addEventListener("change", async (event) => {
@@ -893,10 +912,45 @@ document.addEventListener("keydown", (event) => {
     }
   }
   if (event.key !== "Escape") return;
+  if (!$editorModal.hidden && $editorModal.classList.contains("writing-maximized")) {
+    setWritingMode(false);
+    return;
+  }
   if (!$editorModal.hidden) closeEditor();
   else if (!$savedModal.hidden) closeSaved();
 });
 
+function revealPageElements() {
+  const targets = $(".hero-copy, .hero-art-wrap, .section-heading, .formats-area, .studio-grid, .inspiration-heading, .inspiration-card, .how-intro, .how-step, .site-footer");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    targets.forEach((target) => target.classList.add("is-visible"));
+    return;
+  }
+  targets.forEach((target) => target.classList.add("rise-in"));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+  targets.forEach((target) => observer.observe(target));
+}
+
+function addHeroDepthMotion() {
+  const art = $("#hero-art");
+  if (!art || !window.matchMedia("(hover:hover) and (pointer:fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  art.addEventListener("pointermove", (event) => {
+    const bounds = art.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    art.style.transform = "rotateY(" + (-5 + x * 8).toFixed(1) + "deg) rotateX(" + (2 - y * 5).toFixed(1) + "deg)";
+  });
+  art.addEventListener("pointerleave", () => { art.style.transform = ""; });
+}
+
+revealPageElements();
+addHeroDepthMotion();
 setTheme(selectedTheme);
 setFormat(selectedFormat);
 updateDraftCount();
