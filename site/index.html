@@ -266,7 +266,7 @@
       <div class="side-bottom">
         <div class="privacy-card">
           <div class="privacy-title">Your space, your pace</div>
-          <div class="privacy-copy">Your plan stays in this browser. No account or API key needed.</div>
+          <div class="privacy-copy">Your plan stays in this browser. We use cookie-free Vercel Analytics for page counts, device types and countries. <a href="/boardmaths-10/visit-preferences.html">Visit preferences</a></div>
         </div>
       </div>
     </aside>
@@ -853,5 +853,21 @@
     resetTimer();
     render();
   </script>
-</body>
+<script>
+;(() => {
+  if (window !== window.top || location.origin !== 'https://arjeet18.github.io' ||
+      !["/study-planner/","/study-planner/index.html"].includes(location.pathname) ||
+      navigator.doNotTrack === '1' || navigator.globalPrivacyControl ||
+      document.getElementById('bm-visit')) return;
+  
+  try { if (localStorage.getItem('arjeet18:skip-count') === 'yes') return; } catch { return; }
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  frame.id = 'bm-visit';
+  frame.title = 'Anonymous page statistics';
+  frame.referrerPolicy = 'no-referrer';
+  frame.src = 'https://boardmaths-10-stats-arjeet18.vercel.app/study-planner/index';
+  document.body.append(frame);
+})();
+</script></body>
 </html>
