@@ -4,7 +4,7 @@ An AI-assisted Python command-line planner plus a private, browser-based study d
 
 ## Web app
 
-Open the live planner at [arjeet18.github.io/ai-study-planner](https://arjeet18.github.io/ai-study-planner/) after the GitHub Pages deployment finishes. You can also run it locally by opening `site/index.html`.
+Open the live planner at [arjeet18.github.io/ai-study-planner](https://arjeet18.github.io/ai-study-planner/) directly in your browser. You can also run it locally by opening `site/index.html`.
 
 The site creates a balanced day-by-day sequence from your subject, exam date, available time, and optional topic list. It includes task progress, session notes, a focus timer, schedule carry-over, progress summaries, and JSON import/export. The progress-aware Smart Coach recommends a next step and can start a 15-minute focus sprint. You can also turn session notes into quick cloze flashcards for active recall. Your plan is stored in this browser's local storage. Use the export button to keep a portable backup or move a plan between browsers.
 
